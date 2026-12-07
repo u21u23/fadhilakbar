@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Materi 1: Unrestricted Grammar</title>
+<style>
+:root{--bg:#fafaf7;--card:#fff;--tx:#1d2330;--mut:#5d6677;--ac:#3b5bdb;--acbg:#e8edff;--bd:#dde1ea;--code:#f1f3f8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151c;--card:#1a1f2b;--tx:#e8ebf2;--mut:#9aa3b5;--ac:#8fa6ff;--acbg:#242c47;--bd:#2c3446;--code:#222938;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12151c;--card:#1a1f2b;--tx:#e8ebf2;--mut:#9aa3b5;--ac:#8fa6ff;--acbg:#242c47;--bd:#2c3446;--code:#222938;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Georgia,"Times New Roman",serif;line-height:1.7}
+main{max-width:760px;margin:0 auto;padding:32px 20px 64px}
+h1,h2,h3,.mono,button,th{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+h1{font-size:2rem;margin:.2em 0}
+.tag{display:inline-block;background:var(--acbg);color:var(--ac);padding:2px 10px;border-radius:99px;font:600 .8rem system-ui,sans-serif}
+h2{margin-top:2.2em;font-size:1.35rem;border-bottom:2px solid var(--bd);padding-bottom:6px}
+.lead{color:var(--mut);font-size:1.1rem}
+.box{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px 18px;margin:16px 0}
+.def{border-left:4px solid var(--ac)}
+code,.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+code{background:var(--code);padding:1px 6px;border-radius:5px;font-size:.92em}
+.rules{background:var(--code);padding:12px 16px;border-radius:10px;font-family:ui-monospace,Menlo,Consolas,monospace;line-height:1.9;overflow-x:auto}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:.92rem}
+th,td{border:1px solid var(--bd);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--acbg)}
+tr.hl td{background:var(--acbg);font-weight:600}
+.ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}
+button{background:var(--ac);color:var(--bg);border:0;padding:8px 14px;border-radius:8px;font-weight:600;cursor:pointer}
+button.sec{background:var(--acbg);color:var(--ac)}
+select{padding:7px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
+#steps{list-style:none;padding:0;margin:8px 0}
+#steps li{display:flex;gap:12px;align-items:baseline;padding:5px 0;border-bottom:1px dashed var(--bd);font-family:ui-monospace,Menlo,Consolas,monospace;flex-wrap:wrap}
+#steps .r{color:var(--mut);font-size:.8rem;margin-left:auto}
+#steps li:last-child{color:var(--ac);font-weight:700}
+ul{padding-left:20px}
+footer{margin-top:40px;color:var(--mut);font-size:.85rem}
+</style>
+</head>
+<body>
+<main>
+<span class="tag">Materi 1 · Teori Bahasa &amp; Automata</span>
+<h1>Unrestricted Grammar</h1>
+<p class="lead">Tata bahasa paling berkuasa dalam hierarki Chomsky: tidak ada batasan pada bentuk aturan produksinya.</p>
+
+<h2>1. Definisi</h2>
+<div class="box def">
+<p>Unrestricted grammar (grammar Tipe-0, atau <em>phrase-structure grammar</em>) adalah 4-tupel <code>G = (V, T, P, S)</code>, dengan:</p>
+<ul>
+<li><code>V</code> : himpunan berhingga <strong>variabel</strong> (non-terminal)</li>
+<li><code>T</code> : himpunan berhingga <strong>terminal</strong>, dengan <code>V ∩ T = ∅</code></li>
+<li><code>P</code> : himpunan berhingga <strong>aturan produksi</strong></li>
+<li><code>S ∈ V</code> : <strong>simbol awal</strong></li>
+</ul>
+<p>Setiap aturan berbentuk <code>α → β</code>, dengan <code>α ∈ (V ∪ T)⁺</code> yang memuat minimal satu variabel, dan <code>β ∈ (V ∪ T)*</code>.</p>
+</div>
+<p>Artinya, ruas kiri boleh berupa untai panjang yang campuran variabel dan terminal, dan ruas kanan boleh lebih pendek (bahkan kosong, ε). Pada grammar konteks-bebas, ruas kiri hanya boleh satu variabel.</p>
+
+<h2>2. Hierarki Chomsky</h2>
+<div class="scroll">
+<table>
+<tr><th>Tipe</th><th>Grammar</th><th>Bentuk aturan</th><th>Mesin pengenal</th></tr>
+<tr class="hl"><td>0</td><td>Unrestricted</td><td>α → β (α memuat variabel)</td><td>Mesin Turing</td></tr>
+<tr><td>1</td><td>Context-sensitive</td><td>|α| ≤ |β|</td><td>Linear-bounded automaton</td></tr>
+<tr><td>2</td><td>Context-free</td><td>A → β</td><td>Pushdown automaton</td></tr>
+<tr><td>3</td><td>Regular</td><td>A → aB atau A → a</td><td>Finite automaton</td></tr>
+</table>
+</div>
+<p>Setiap kelas ada di dalam kelas di atasnya: Regular ⊂ Context-free ⊂ Context-sensitive ⊂ Unrestricted.</p>
+
+<h2>3. Kekuatan: Bahasa Rekursif Enumerable</h2>
+<p>Bahasa yang dihasilkan unrestricted grammar adalah tepat kelas <strong>bahasa rekursif enumerable (RE)</strong>, yaitu bahasa yang diterima oleh Mesin Turing. Dua arah pembuktiannya:</p>
+<ul>
+<li><strong>Grammar → Mesin Turing:</strong> mesin menelusuri semua kemungkinan derivasi secara sistematis dan menerima jika untai masukan muncul.</li>
+<li><strong>Mesin Turing → Grammar:</strong> grammar mensimulasikan komputasi mesin pada untai yang dibangkitkan, lalu menghapus penanda jika mesin berhenti menerima.</li>
+</ul>
+<div class="box">
+<strong>Catatan penting:</strong> karena setara dengan Mesin Turing, persoalan "apakah untai <code>w</code> dihasilkan grammar <code>G</code>?" tidak dapat diputuskan secara umum (semi-decidable), berbeda dengan grammar konteks-bebas.
+</div>
+
+<h2>4. Contoh: L = { aⁿbⁿcⁿ | n ≥ 1 }</h2>
+<p>Bahasa ini bukan konteks-bebas, tetapi mudah dihasilkan unrestricted grammar:</p>
+<div class="rules">
+1. S → aBC | aSBC<br>
+2. CB → BC<br>
+3. aB → ab<br>
+4. bB → bb<br>
+5. bC → bc<br>
+6. cC → cc
+</div>
+<p>Ide: aturan 1 membangkitkan jumlah a, B, dan C yang sama. Aturan 2 (ruas kiri dua simbol, hal yang tidak boleh di grammar konteks-bebas) menukar urutan agar semua B mendahului C. Aturan 3 sampai 6 mengubah variabel menjadi terminal dari kiri ke kanan.</p>
+
+<h3>Simulasi derivasi</h3>
+<div class="ctl">
+<label for="n">Nilai n:</label>
+<select id="n"><option>1</option><option selected>2</option><option>3</option><option>4</option></select>
+<button id="go">Mulai</button>
+<button id="next" class="sec">Langkah berikut</button>
+<button id="all" class="sec">Tampilkan semua</button>
+</div>
+<div class="box"><ol id="steps" aria-live="polite"></ol></div>
+
+<h2>5. Ringkasan</h2>
+<ul>
+<li>Tidak ada batasan bentuk aturan, selama ruas kiri memuat minimal satu variabel.</li>
+<li>Menghasilkan tepat bahasa rekursif enumerable.</li>
+<li>Setara kekuatannya dengan Mesin Turing.</li>
+<li>Keanggotaan untai hanya semi-decidable.</li>
+</ul>
+<footer>Materi 1 · Unrestricted Grammar</footer>
+</main>
+<script>
+(function(){
+var rules=[["CB","BC","2"],["aB","ab","3"],["bB","bb","4"],["bC","bc","5"],["cC","cc","6"]];
+var list=document.getElementById("steps"),sel=document.getElementById("n"),cur,queue;
+function build(n){
+  var seq=[{s:"S",r:"mulai"}],s="S";
+  for(var i=0;i<n-1;i++){s=s.replace("S","aSBC");seq.push({s:s,r:"aturan 1 (S → aSBC)"});}
+  s=s.replace("S","aBC");seq.push({s:s,r:"aturan 1 (S → aBC)"});
+  var go=true;
+  while(go){go=false;
+    for(var k=0;k<rules.length;k++){
+      var idx=s.indexOf(rules[k][0]);
+      if(idx>=0){s=s.slice(0,idx)+rules[k][1]+s.slice(idx+rules[k][0].length);
+        seq.push({s:s,r:"aturan "+rules[k][2]+" ("+rules[k][0]+" → "+rules[k][1]+")"});go=true;break;}
+    }
+  }
+  return seq;
+}
+function add(){
+  if(!queue.length)return false;
+  var x=queue.shift(),li=document.createElement("li");
+  li.innerHTML='<span>'+(list.children.length?"⇒":"")+'</span><span>'+x.s+'</span><span class="r">'+x.r+'</span>';
+  list.appendChild(li);return true;
+}
+function start(){list.innerHTML="";queue=build(parseInt(sel.value,10));add();}
+document.getElementById("go").onclick=start;
+document.getElementById("next").onclick=function(){add();};
+document.getElementById("all").onclick=function(){start();while(add());};
+start();
+})();
+</script>
+</body>
+</html>

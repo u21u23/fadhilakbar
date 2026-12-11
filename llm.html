@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teori Bahasa Formal dan Automata untuk LLM</title>
+<meta name="description" content="Pemanfaatan teori bahasa formal dan automata pada kecerdasan buatan, terutama Large Language Model (LLM).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f6;--panel:#fff;--ink:#14213d;--mute:#51607a;--line:#c9d3e0;--acc:#0f766e;--acc2:#b45309;--code:#e3eaf3}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1826;--panel:#16233a;--ink:#e6edf7;--mute:#9db0cb;--line:#2b3d5a;--acc:#5eead4;--acc2:#fbbf24;--code:#0c1422}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:4rem}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.7 "Source Serif 4",Georgia,serif}
+.mono,code,pre{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:1.2rem;padding:.7rem 1.2rem;overflow-x:auto;white-space:nowrap;font-size:.9rem}
+nav a{color:var(--mute);text-decoration:none}nav a:hover{color:var(--acc)}
+header{max-width:900px;margin:0 auto;padding:4rem 1.2rem 2rem}
+header h1{font-size:clamp(1.7rem,4.5vw,2.6rem);line-height:1.2;margin:0 0 1rem}
+.hero{font-size:clamp(1.3rem,4.2vw,2.3rem);color:var(--acc);margin:1.5rem 0 .3rem;line-height:1.4}
+.sub{color:var(--mute);max-width:60ch}
+main{max-width:900px;margin:0 auto;padding:0 1.2rem 4rem}
+section{padding-top:2.5rem}
+h2{font-size:1.7rem;margin:0 0 .3rem;border-bottom:2px solid var(--acc);padding-bottom:.4rem}
+h3{font-size:1.25rem;margin:2rem 0 .4rem}
+p,li{max-width:70ch}
+code{background:var(--code);padding:.1em .35em;border-radius:3px;font-size:.85em}
+pre{background:var(--code);padding:1rem;border-radius:6px;overflow-x:auto;font-size:.85rem;line-height:1.6;border-left:3px solid var(--acc)}
+pre code{background:none;padding:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.95rem;margin:1rem 0}
+th,td{border:1px solid var(--line);padding:.5rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--panel)}
+.note{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--acc2);padding:.8rem 1rem;margin:1.2rem 0;border-radius:4px}
+.demo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:1.2rem;margin:1.2rem 0}
+.demo input{font:inherit;font-family:"JetBrains Mono",monospace;padding:.4rem .6rem;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:4px;width:14rem;max-width:100%}
+button{font:inherit;font-size:.9rem;padding:.4rem .9rem;border:1px solid var(--acc);background:transparent;color:var(--acc);border-radius:4px;cursor:pointer}
+button:hover{background:var(--acc);color:var(--bg)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+.tape{font-family:"JetBrains Mono",monospace;font-size:1.4rem;letter-spacing:.3em;margin:.8rem 0}
+.tape .cur{background:var(--acc);color:var(--bg);padding:0 .15em}
+.row{display:flex;gap:2rem;flex-wrap:wrap;align-items:flex-end}
+.stack{display:flex;flex-direction:column-reverse;min-height:3.2rem;width:4.5rem;border:2px solid var(--acc2);border-top:none;padding:2px;gap:2px}
+.stack span{background:var(--acc2);color:var(--bg);text-align:center;font-family:"JetBrains Mono",monospace;font-weight:600}
+.ok{color:var(--acc);font-weight:600}.bad{color:#dc2626;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem;margin:1rem 0}
+.grid div{background:var(--panel);border:1px solid var(--line);padding:1rem;border-radius:6px}
+.grid h4{margin:0 0 .3rem;font-size:1.05rem}.grid p{margin:0;font-size:.95rem}
+svg text{font-family:"JetBrains Mono",monospace;font-size:14px;fill:var(--ink)}
+svg line{stroke:var(--mute);stroke-width:1.5}
+footer{border-top:1px solid var(--line);padding:1.5rem 1.2rem;text-align:center;color:var(--mute);font-size:.9rem}
+</style>
+</head>
+<body>
+<nav><a href="cfl.html">Halaman CFL</a><a href="#llm">Ringkasan</a><a href="#ref">Referensi</a></nav>
+<header>
+<h1>Teori Bahasa Formal dan Automata dalam Kecerdasan Buatan</h1>
+<div class="hero mono">logits ⊙ mask(grammar)</div>
+<p class="sub">Cara teori bahasa formal dan automata dipakai untuk mengendalikan, menganalisis, dan mengevaluasi Large Language Model.</p>
+</header>
+<main>
+<section id="llm">
+<h2>Ringkasan</h2>
+<p>Halaman ini melanjutkan <a href="cfl.html">Context Free Language</a>. LLM bekerja pada teks, dan teks (kode, JSON, kalimat) memiliki struktur formal. Teori bahasa formal memberi dua hal: <strong>alat untuk mengendalikan keluaran</strong> dan <strong>kerangka untuk menganalisis kemampuan model</strong>.</p>
+
+<h3>a. Constrained decoding (decoding berbasis grammar)</h3>
+<p>LLM memilih token berikutnya dari distribusi probabilitas. Dengan constrained decoding, sebuah automaton ikut berjalan di samping model. Pada tiap langkah, automaton menyatakan token mana yang masih valid, dan token lain di-mask (logit diatur ke −∞) sebelum sampling. Hasilnya, keluaran dijamin sesuai grammar.</p>
+<pre><code>state = grammar.initial_state()
+while not state.is_accepting():
+    logits = model(prefix)
+    allowed = state.valid_tokens()        # dihitung dari FSA / PDA
+    logits[~allowed] = -inf               # mask token ilegal
+    tok = sample(softmax(logits))
+    state = state.advance(tok)
+    prefix.append(tok)</code></pre>
+<ul>
+<li><strong>Regex → DFA</strong> untuk format sederhana (tanggal, nomor telepon). Pustaka seperti Outlines memakai pendekatan ini.</li>
+<li><strong>CFG → PDA</strong> untuk struktur bersarang (JSON, SQL, kode). Contohnya GBNF di llama.cpp, Guidance, dan XGrammar.</li>
+<li><strong>JSON Schema</strong> diterjemahkan menjadi grammar, sehingga fitur structured output dan function calling bisa dijamin valid secara sintaks.</li>
+</ul>
+
+<h3>b. Tokenisasi dan finite-state transducer</h3>
+<p>Pra-tokenisasi memakai ekspresi reguler, yaitu bahasa regular yang dikenali finite automaton. Tantangan teknis constrained decoding adalah menyelaraskan grammar pada level karakter dengan token sub-kata milik tokenizer. Banyak implementasi membangun indeks (misalnya transducer) agar mask token dapat dihitung cepat.</p>
+
+<h3>c. Ekspresivitas arsitektur: model berada di tingkat hierarki mana?</h3>
+<p>Pertanyaan teoretis: bahasa formal apa yang <em>dapat</em> direpresentasikan dan dipelajari oleh Transformer, RNN, atau state-space model? Bahasa seperti Dyck (kurung bersarang) dan paritas menjadi tolok ukur klasik.</p>
+<ul>
+<li>Analisis teoretis menunjukkan Transformer dengan batasan tertentu (mis. hard attention, kedalaman tetap) terkait kelas sirkuit seperti TC⁰, sehingga kesulitan pada tugas yang menuntut pelacakan keadaan sekuensial.</li>
+<li>Studi empiris tentang hierarki Chomsky (Delétang dkk., 2023) menemukan model neural sering gagal menggeneralisasi ke panjang input yang lebih besar pada bahasa context-free dan di atasnya, kecuali diberi memori eksternal.</li>
+<li>Chain-of-thought dapat dipandang sebagai tambahan "pita kerja", yang menambah kuasa komputasi efektif model.</li>
+</ul>
+
+<h3>d. Parsing, NLP, dan interpretabilitas</h3>
+<ul>
+<li><strong>PCFG</strong> (grammar probabilistik) dan algoritma CYK/Earley adalah fondasi parsing konstituen sebelum era neural.</li>
+<li><strong>Probing sintaks:</strong> penelitian menunjukkan struktur pohon sintaks dapat dibaca dari representasi internal model bahasa (mis. structural probe oleh Hewitt dan Manning).</li>
+</ul>
+
+<h3>e. Pembangkitan kode dan agen</h3>
+<ul>
+<li>Grammar bahasa pemrograman membantu menjamin kode hasil LLM dapat di-parse, dan dipakai pada decoding yang sadar sintaks.</li>
+<li>Alur agen sering dimodelkan sebagai <strong>finite state machine</strong>: tiap keadaan menentukan alat atau aksi yang boleh dipanggil, sehingga perilaku agen lebih terprediksi.</li>
+</ul>
+
+<h3>f. Evaluasi dan verifikasi</h3>
+<ul>
+<li>Bahasa formal menghasilkan data sintetis dengan kunci jawaban pasti (Dyck, aⁿbⁿ, aritmetika), cocok untuk menguji generalisasi panjang dan penalaran struktural.</li>
+<li>Automaton dan logika temporal dipakai untuk memeriksa apakah keluaran atau jejak agen memenuhi aturan keselamatan yang ditulis secara formal.</li>
+</ul>
+
+<div class="grid">
+<div><h4>Regular / DFA</h4><p>Regex, tokenizer, format keluaran datar, penyaring pola.</p></div>
+<div><h4>Context-free / PDA</h4><p>JSON, kode, ekspresi, kalimat bersarang, structured output.</p></div>
+<div><h4>Context-sensitive ke atas</h4><p>Semantik kode, penalaran umum. Bukan lagi tugas parser, tetapi tugas model dan alat verifikasi.</p></div>
+</div>
+
+<div class="note"><strong>Batasan.</strong> Grammar menjamin <em>bentuk</em> keluaran, bukan <em>kebenaran</em> isinya. JSON yang valid secara sintaks tetap bisa berisi nilai yang salah. Pembatasan yang terlalu ketat juga dapat menurunkan kualitas jawaban bila model dipaksa keluar dari distribusi alaminya.</div>
+</section>
+
+<section id="ref">
+<h2>Referensi</h2>
+<ul>
+<li>Sipser, M. <em>Introduction to the Theory of Computation</em>.</li>
+<li>Hopcroft, Motwani, Ullman. <em>Introduction to Automata Theory, Languages, and Computation</em>.</li>
+<li>Delétang dkk. (2023). <em>Neural Networks and the Chomsky Hierarchy</em>.</li>
+<li>Merrill &amp; Sabharwal. Karya tentang batas ekspresivitas Transformer dan kelas sirkuit TC⁰.</li>
+<li>Willard &amp; Louf (2023). <em>Efficient Guided Generation for LLMs</em> (Outlines).</li>
+<li>Hewitt &amp; Manning (2019). <em>A Structural Probe for Finding Syntax in Word Representations</em>.</li>
+<li>Dokumentasi GBNF (llama.cpp) dan XGrammar.</li>
+</ul>
+<p class="sub">Periksa kembali judul dan tahun pada sumber aslinya sebelum dikutip dalam karya ilmiah.</p>
+</section>
+
+</main>
+<footer>Teori Bahasa Formal dan Automata untuk LLM</footer>
+
+</body>
+</html>

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Context Free Language (CFL)</title>
+<meta name="description" content="Penjelasan Context Free Language: what, how, why, mesin logika (Pushdown Automaton), dan contoh.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f6;--panel:#fff;--ink:#14213d;--mute:#51607a;--line:#c9d3e0;--acc:#0f766e;--acc2:#b45309;--code:#e3eaf3}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1826;--panel:#16233a;--ink:#e6edf7;--mute:#9db0cb;--line:#2b3d5a;--acc:#5eead4;--acc2:#fbbf24;--code:#0c1422}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:4rem}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.7 "Source Serif 4",Georgia,serif}
+.mono,code,pre{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:1.2rem;padding:.7rem 1.2rem;overflow-x:auto;white-space:nowrap;font-size:.9rem}
+nav a{color:var(--mute);text-decoration:none}nav a:hover{color:var(--acc)}
+header{max-width:900px;margin:0 auto;padding:4rem 1.2rem 2rem}
+header h1{font-size:clamp(1.7rem,4.5vw,2.6rem);line-height:1.2;margin:0 0 1rem}
+.hero{font-size:clamp(1.3rem,4.2vw,2.3rem);color:var(--acc);margin:1.5rem 0 .3rem;line-height:1.4}
+.sub{color:var(--mute);max-width:60ch}
+main{max-width:900px;margin:0 auto;padding:0 1.2rem 4rem}
+section{padding-top:2.5rem}
+h2{font-size:1.7rem;margin:0 0 .3rem;border-bottom:2px solid var(--acc);padding-bottom:.4rem}
+h3{font-size:1.25rem;margin:2rem 0 .4rem}
+p,li{max-width:70ch}
+code{background:var(--code);padding:.1em .35em;border-radius:3px;font-size:.85em}
+pre{background:var(--code);padding:1rem;border-radius:6px;overflow-x:auto;font-size:.85rem;line-height:1.6;border-left:3px solid var(--acc)}
+pre code{background:none;padding:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.95rem;margin:1rem 0}
+th,td{border:1px solid var(--line);padding:.5rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--panel)}
+.note{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--acc2);padding:.8rem 1rem;margin:1.2rem 0;border-radius:4px}
+.demo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:1.2rem;margin:1.2rem 0}
+.demo input{font:inherit;font-family:"JetBrains Mono",monospace;padding:.4rem .6rem;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:4px;width:14rem;max-width:100%}
+button{font:inherit;font-size:.9rem;padding:.4rem .9rem;border:1px solid var(--acc);background:transparent;color:var(--acc);border-radius:4px;cursor:pointer}
+button:hover{background:var(--acc);color:var(--bg)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+.tape{font-family:"JetBrains Mono",monospace;font-size:1.4rem;letter-spacing:.3em;margin:.8rem 0}
+.tape .cur{background:var(--acc);color:var(--bg);padding:0 .15em}
+.row{display:flex;gap:2rem;flex-wrap:wrap;align-items:flex-end}
+.stack{display:flex;flex-direction:column-reverse;min-height:3.2rem;width:4.5rem;border:2px solid var(--acc2);border-top:none;padding:2px;gap:2px}
+.stack span{background:var(--acc2);color:var(--bg);text-align:center;font-family:"JetBrains Mono",monospace;font-weight:600}
+.ok{color:var(--acc);font-weight:600}.bad{color:#dc2626;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem;margin:1rem 0}
+.grid div{background:var(--panel);border:1px solid var(--line);padding:1rem;border-radius:6px}
+.grid h4{margin:0 0 .3rem;font-size:1.05rem}.grid p{margin:0;font-size:.95rem}
+svg text{font-family:"JetBrains Mono",monospace;font-size:14px;fill:var(--ink)}
+svg line{stroke:var(--mute);stroke-width:1.5}
+footer{border-top:1px solid var(--line);padding:1.5rem 1.2rem;text-align:center;color:var(--mute);font-size:.9rem}
+</style>
+</head>
+<body>
+<nav><a href="#what">What</a><a href="#how">How</a><a href="#why">Why</a><a href="#pda">Mesin logika (PDA)</a><a href="#contoh">Contoh</a><a href="#ref">Referensi</a><a href="llm.html">Halaman LLM</a></nav>
+<header>
+<h1>Context Free Language (CFL)</h1>
+<div class="hero mono">S → ( S ) S | ε</div>
+<p class="sub">Bahasa bebas konteks, tata bahasa yang menghasilkannya, dan mesin yang mengenalinya. Dua aturan di atas sudah cukup untuk menghasilkan semua tanda kurung yang seimbang.</p>
+</header>
+<main>
+<section id="what">
+<h2>1. Context Free Language (CFL)</h2>
+
+<h3>What: apa itu CFL?</h3>
+<p><strong>Context Free Language (CFL)</strong>, atau bahasa bebas konteks, adalah himpunan untai yang dapat dihasilkan oleh sebuah <em>Context Free Grammar</em> (CFG), yaitu tata bahasa formal tempat setiap aturan produksi mengganti <em>satu</em> simbol non-terminal dengan sebuah untaian simbol, tanpa melihat konteks di sekitarnya. CFG adalah alat untuk <em>mendefinisikan</em> CFL, sedangkan CFL adalah bahasanya. CFG didefinisikan sebagai 4-tuple:</p>
+<pre><code>G = (V, Σ, R, S)
+
+V : himpunan variabel / non-terminal   (mis. S, E, T)
+Σ : himpunan terminal (alfabet)        (mis. a, b, +, *, id)
+R : himpunan aturan produksi  A → α    (A ∈ V, α ∈ (V ∪ Σ)*)
+S : simbol awal, S ∈ V</code></pre>
+<p>Bahasa yang dihasilkan, <code>L(G)</code>, adalah semua untai terminal yang dapat diturunkan dari <code>S</code>. Sebuah bahasa <code>L</code> disebut CFL bila ada CFG <code>G</code> dengan <code>L = L(G)</code>. Secara ekuivalen, <code>L</code> adalah CFL bila ada Pushdown Automaton (PDA) yang menerimanya.</p>
+<p>Sifat penting CFL: tertutup terhadap gabungan (union), konkatenasi, dan bintang Kleene; <strong>tidak</strong> tertutup terhadap irisan dan komplemen. Kelas bahasa regular adalah himpunan bagian sejati dari CFL.</p>
+
+<h3>Posisi CFG dalam hierarki Chomsky</h3>
+<div class="scroll"><table>
+<tr><th>Tipe</th><th>Kelas bahasa / tata bahasa</th><th>Bentuk aturan</th><th>Mesin pengenal</th></tr>
+<tr><td>3</td><td>Regular</td><td>A → aB atau A → a</td><td>Finite Automaton (DFA/NFA)</td></tr>
+<tr><td><strong>2</strong></td><td><strong>Context-Free (CFL / CFG)</strong></td><td><strong>A → α</strong></td><td><strong>Pushdown Automaton (PDA)</strong></td></tr>
+<tr><td>1</td><td>Context-Sensitive</td><td>αAβ → αγβ</td><td>Linear Bounded Automaton</td></tr>
+<tr><td>0</td><td>Unrestricted</td><td>α → β</td><td>Mesin Turing</td></tr>
+</table></div>
+</section>
+
+<section id="how">
+<h3>How: cara kerja CFG</h3>
+<p><strong>Derivasi.</strong> Mulai dari <code>S</code>, ganti satu non-terminal dengan sisi kanan salah satu aturannya, ulangi sampai hanya tersisa terminal. Pada <em>leftmost derivation</em>, yang diganti selalu non-terminal paling kiri.</p>
+<p>Grammar ekspresi aritmetika:</p>
+<pre><code>E → E + T | T
+T → T * F | F
+F → ( E ) | id</code></pre>
+<p>Derivasi paling kiri untuk <code>id + id * id</code>:</p>
+<pre><code>E ⇒ E + T ⇒ T + T ⇒ F + T ⇒ id + T
+  ⇒ id + T * F ⇒ id + F * F ⇒ id + id * F ⇒ id + id * id</code></pre>
+
+<p><strong>Pohon urai (parse tree).</strong> Derivasi yang sama digambar sebagai pohon. Perhatikan bahwa <code>*</code> berada lebih dalam daripada <code>+</code>, sehingga grammar ini menanamkan prioritas operator.</p>
+<div class="scroll">
+<svg viewBox="0 0 420 210" width="420" role="img" aria-label="Parse tree id + id * id">
+<line x1="210" y1="25" x2="110" y2="65"/><line x1="210" y1="25" x2="210" y2="65"/><line x1="210" y1="25" x2="310" y2="65"/>
+<line x1="110" y1="85" x2="110" y2="125"/><line x1="110" y1="145" x2="110" y2="180"/>
+<line x1="310" y1="85" x2="250" y2="125"/><line x1="310" y1="85" x2="310" y2="125"/><line x1="310" y1="85" x2="370" y2="125"/>
+<text x="203" y="20">E</text><text x="103" y="80">E</text><text x="203" y="80">+</text><text x="303" y="80">T</text>
+<text x="103" y="140">T</text><text x="243" y="140">T</text><text x="303" y="140">*</text><text x="363" y="140">F</text>
+<text x="96" y="198">id</text><text x="232" y="170">…id</text><text x="355" y="170">…id</text>
+</svg></div>
+
+<p><strong>Ambiguitas.</strong> Grammar disebut ambigu bila satu untai punya lebih dari satu pohon urai. <code>E → E + E | E * E | id</code> ambigu untuk <code>id + id * id</code>. Karena itu grammar bahasa pemrograman ditulis bertingkat (E, T, F) seperti di atas.</p>
+
+<p><strong>Bentuk normal Chomsky (CNF).</strong> Setiap CFG dapat diubah menjadi aturan berbentuk <code>A → BC</code> atau <code>A → a</code>. Bentuk ini menjadi syarat algoritma parsing <strong>CYK</strong> berkompleksitas O(n³·|G|), yang menjawab pertanyaan "apakah untai w ∈ L(G)?" lewat tabel dinamis.</p>
+</section>
+
+<section id="why">
+<h3>Why: mengapa CFG dibutuhkan?</h3>
+<ul>
+<li><strong>Bahasa regular tidak cukup.</strong> Finite automaton hanya punya memori berhingga, sehingga tidak bisa mencocokkan struktur bersarang seperti <code>aⁿbⁿ</code> atau kurung berpasangan. Ini dibuktikan dengan <em>pumping lemma</em> untuk bahasa regular. CFG menutup celah itu.</li>
+<li><strong>Sintaks hampir semua bahasa pemrograman</strong> (notasi BNF/EBNF) adalah CFG. Compiler memakai parser (LL, LR) yang dibangun dari CFG.</li>
+<li><strong>Struktur hierarkis.</strong> Format seperti JSON, XML, HTML, dan ekspresi matematika bersifat bersarang. Kalimat bahasa alami pun memiliki frasa di dalam frasa (S → NP VP).</li>
+<li><strong>Seimbang antara kuasa dan biaya.</strong> CFG cukup ekspresif untuk struktur bersarang, tetapi parsing-nya masih efisien (polinomial, bahkan linear untuk subkelas deterministik).</li>
+</ul>
+<div class="note">CFG tidak mampu menyatakan <code>aⁿbⁿcⁿ</code> atau pengecekan "variabel harus dideklarasikan sebelum dipakai". Untuk itu diperlukan tata bahasa context-sensitive atau pemeriksaan semantik tambahan.</div>
+</section>
+
+<section id="pda">
+<h3>Mesin logika: Pushdown Automaton (PDA)</h3>
+<p><strong>What.</strong> PDA adalah finite automaton yang dilengkapi <em>stack</em> (tumpukan) berukuran tak terbatas. Kelas bahasa yang dikenali PDA persis sama dengan CFL. Secara formal, PDA = (Q, Σ, Γ, δ, q₀, Z₀, F) dengan fungsi transisi <code>δ(q, a, X) → {(p, γ)}</code>: dalam keadaan <code>q</code>, membaca <code>a</code>, dengan puncak stack <code>X</code>, pindah ke <code>p</code> dan mengganti <code>X</code> dengan string <code>γ</code>.</p>
+<p><strong>How.</strong> Pada setiap langkah mesin membaca satu simbol input (atau ε), melihat puncak stack, lalu memutuskan transisi, yaitu push, pop, atau biarkan. Untai diterima bila input habis dan stack kembali kosong (penerimaan dengan stack kosong).</p>
+<p>PDA untuk kurung seimbang: <em>push</em> saat membaca <code>(</code>, <em>pop</em> saat membaca <code>)</code>. Jika stack kosong ketika harus pop, atau stack tidak kosong di akhir, untai ditolak.</p>
+
+<div class="demo">
+<label for="inp"><strong>Coba sendiri:</strong> masukkan untai kurung</label><br>
+<input id="inp" value="(()(()))" spellcheck="false" autocomplete="off">
+<button id="reset">Muat</button> <button id="step">Langkah berikut</button> <button id="run">Jalankan semua</button>
+<div class="tape" id="tape" aria-live="polite"></div>
+<div class="row">
+<div><div class="mono" style="font-size:.8rem;color:var(--mute)">stack</div><div class="stack" id="stack"></div></div>
+<div id="info" class="mono" style="font-size:.9rem"></div>
+</div>
+</div>
+
+<p>Setiap CFG dapat diubah menjadi PDA yang setara, dan sebaliknya. Pada konstruksi standar, PDA mensimulasikan derivasi paling kiri: stack berisi sisa bentuk kalimat yang belum cocok dengan input.</p>
+</section>
+
+<section id="contoh">
+<h3>Contoh</h3>
+<div class="scroll"><table>
+<tr><th>Bahasa</th><th>Grammar</th><th>Contoh untai</th></tr>
+<tr><td><code>aⁿbⁿ, n ≥ 0</code></td><td><code>S → a S b | ε</code></td><td>ε, ab, aabb, aaabbb</td></tr>
+<tr><td>Palindrom atas {a,b}</td><td><code>S → a S a | b S b | a | b | ε</code></td><td>abba, aba, babab</td></tr>
+<tr><td>Kurung seimbang (Dyck)</td><td><code>S → ( S ) S | ε</code></td><td>(), (()), ()(())</td></tr>
+<tr><td>Ekspresi aritmetika</td><td><code>E → E+T | T; T → T*F | F; F → (E) | id</code></td><td>id+id*id, (id+id)*id</td></tr>
+<tr><td>Kalimat sederhana</td><td><code>S → NP VP; NP → Det N; VP → V NP</code></td><td>the cat chased the dog</td></tr>
+<tr><td>JSON (disederhanakan)</td><td><code>V → obj | arr | str | num<br>obj → { } | { M }<br>arr → [ ] | [ L ]</code></td><td>{"a":[1,2]}</td></tr>
+</table></div>
+<p>Derivasi <code>aaabbb</code>: <code>S ⇒ aSb ⇒ aaSbb ⇒ aaaSbbb ⇒ aaabbb</code>. Stack PDA-nya bertambah tiga kali saat membaca <code>a</code>, lalu berkurang tiga kali saat membaca <code>b</code>.</p>
+</section>
+
+<section id="ref">
+<h2>Referensi</h2>
+<ul>
+<li>Sipser, M. <em>Introduction to the Theory of Computation</em>.</li>
+<li>Hopcroft, Motwani, Ullman. <em>Introduction to Automata Theory, Languages, and Computation</em>.</li>
+</ul>
+<p>Lanjut ke bagian berikutnya: <a href="llm.html">Pemanfaatan teori bahasa formal dan automata pada LLM</a>.</p>
+</section>
+
+</main>
+<footer>Context Free Language (CFL)</footer>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var s="",pos=0,stack=[],done=false,verdict="";
+  function render(){
+    var t="";
+    for(var i=0;i<s.length;i++){t+=(i===pos&&!done)?'<span class="cur">'+s[i]+'</span>':s[i]}
+    $("tape").innerHTML=t||"(kosong)";
+    var st=$("stack");st.innerHTML="";
+    stack.forEach(function(x){var e=document.createElement("span");e.textContent=x;st.appendChild(e)});
+    $("info").innerHTML=done?verdict:'posisi '+pos+' dari '+s.length;
+  }
+  function load(){
+    s=$("inp").value.replace(/\s+/g,"");pos=0;stack=[];done=false;verdict="";
+    if(/[^()]/.test(s)){done=true;verdict='<span class="bad">Gunakan hanya karakter ( dan )</span>';s=""}
+    render();
+  }
+  function step(){
+    if(done)return;
+    if(pos>=s.length){done=true;
+      verdict=stack.length===0?'<span class="ok">DITERIMA: input habis, stack kosong</span>':'<span class="bad">DITOLAK: stack masih berisi '+stack.length+' simbol</span>';
+    }else{
+      var c=s[pos];
+      if(c==="("){stack.push("X");pos++}
+      else if(stack.length===0){done=true;verdict='<span class="bad">DITOLAK: ) muncul saat stack kosong</span>'}
+      else{stack.pop();pos++}
+    }
+    render();
+  }
+  $("reset").onclick=load;$("step").onclick=step;
+  $("run").onclick=function(){if(done)load();var n=0;while(!done&&n++<10000)step()};
+  $("inp").addEventListener("keydown",function(e){if(e.key==="Enter")load()});
+  load();
+})();
+</script>
+</body>
+</html>
